@@ -1,0 +1,5 @@
+# Caddy 会自动为 {$DOMAIN} 申请并续期 HTTPS 证书，WebSocket 自动透传。
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy holdem:8080
+}

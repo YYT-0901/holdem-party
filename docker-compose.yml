@@ -1,0 +1,47 @@
+# Hold'em Party — Docker Compose
+#
+# 局域网 / 内网（HTTP）：
+#   docker compose up -d --build          → http://<服务器IP>:8080
+#
+# 公网 + 自动 HTTPS（需要一个指向服务器的域名，并开放 80/443 端口）：
+#   DOMAIN=poker.example.com docker compose --profile https up -d --build
+#   （也可以把 DOMAIN=... 写进同目录的 .env 文件）
+
+services:
+  holdem:
+    build: .
+    image: holdem-party:latest
+    container_name: holdem-party
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+    volumes:
+      - holdem-data:/data
+
+  # 可选：Caddy 反向代理，自动申请 Let's Encrypt 证书（手机震动/常亮/全屏需要 HTTPS）
+  caddy:
+    image: caddy:2-alpine
+    container_name: holdem-caddy
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - holdem
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  holdem-data:
+    name: holdem-data
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,14 @@
+node_modules
+dist
+.wrangler
+.data*
+data
+.git
+.vscode
+*.log
+docs
+README*.md
+DEPLOY*.md
+Dockerfile
+docker-compose*.yml
+.dockerignore
